@@ -4,35 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NYE 2027 // LOUNGE</title>
-  <meta name="description" content="Modern NYE 2027 countdown, live party wall, song requests, and interactive fireworks." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2305070e'/><text x='50%' y='58%' font-size='48' text-anchor='middle' fill='%2338bdf8' font-family='sans-serif' font-weight='bold'>27</text></svg>" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2305070e'/><text x='50%' y='60%' font-size='48' text-anchor='middle' fill='%2338bdf8' font-family='sans-serif' font-weight='bold'>27</text></svg>" />
   <style>
     :root {
       --bg: #05070e;
-      --surface: rgba(15, 23, 42, 0.72);
-      --surface-solid: #0f172a;
-      --border: rgba(148, 163, 184, 0.18);
+      --surface: rgba(15, 23, 42, 0.78);
+      --solid: #0f172a;
+      --border: rgba(148, 163, 184, 0.2);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #a855f7;
+      --accent2: #a855f7;
       --success: #22c55e;
-      --warning: #f59e0b;
+      --warn: #f59e0b;
       --danger: #ef4444;
       --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top, #0f172a 0%, #05070e 60%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #05070e 65%);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
-    #fireworksCanvas {
+    #fxCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -41,15 +40,14 @@
       pointer-events: none;
     }
 
-    .app-shell {
+    .wrap {
       position: relative;
       z-index: 1;
-      max-width: 1200px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    /* Top Nav */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -57,11 +55,11 @@
       justify-content: space-between;
       gap: 12px;
       background: var(--surface);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 12px 18px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .brand {
@@ -69,26 +67,26 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       font-size: 1.05rem;
     }
 
-    .mode-badge {
+    .badge {
       font-size: 0.68rem;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       border: 1px solid var(--border);
     }
-    .mode-host { background: rgba(56, 189, 248, 0.16); color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
-    .mode-guest { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
+    .badge.host { background: rgba(56, 189, 248, 0.16); color: var(--accent); border-color: rgba(56, 189, 248, 0.45); }
+    .badge.guest { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
 
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    button, .btn {
-      background: rgba(255, 255, 255, 0.06);
+    button {
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -96,797 +94,672 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
-    button:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), #2563eb);
-      border: none;
-      color: #fff;
-    }
-    button.active {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    button:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
+    button.primary { background: linear-gradient(135deg, var(--accent), #2563eb); border: none; color: #fff; }
+    button.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: var(--accent); }
     button.danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
-    button.small { padding: 5px 10px; font-size: 0.78rem; }
+    button.sm { padding: 5px 10px; font-size: 0.78rem; }
 
-    /* Views */
     .view { display: none; }
     .view.active { display: block; }
 
     .card {
       background: var(--surface);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
     }
     .card h2 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       margin-bottom: 12px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
     }
-    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .muted { color: var(--muted); font-size: 0.84rem; }
 
     /* Hero Countdown */
     .hero {
       text-align: center;
-      padding: 36px 20px;
-      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.78) 70%);
+      padding: 34px 18px;
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.8) 70%);
     }
-    .hero-sub { color: var(--accent); font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
-    .countdown-grid {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin: 18px 0;
-    }
-    .time-box {
-      min-width: 86px;
-      background: rgba(5, 7, 14, 0.72);
+    .hero-sub { color: var(--accent); font-size: 0.82rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+    .cd-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+    .cd-box {
+      min-width: 84px;
+      background: rgba(5, 7, 14, 0.75);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 10px;
     }
-    .time-val { font-size: clamp(1.9rem, 5vw, 3.2rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
-    .time-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.1em; margin-top: 4px; }
+    .cd-num { font-size: clamp(1.9rem, 5vw, 3.2rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .cd-lbl { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.1em; margin-top: 4px; }
 
-    /* Grid */
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
-    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .stat-box { background: rgba(5, 7, 14, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
-    .stat-box .num { font-size: 1.7rem; font-weight: 800; color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: rgba(5, 7, 14, 0.58); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .stat b { display: block; font-size: 1.65rem; color: var(--accent); }
 
-    /* Forms */
-    input, select, textarea {
+    input, select {
       width: 100%;
-      background: rgba(5, 7, 14, 0.7);
+      background: rgba(5, 7, 14, 0.72);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 9px 11px;
       font-size: 0.88rem;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .form-row > * { flex: 1; min-width: 130px; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .row > * { flex: 1; min-width: 120px; }
 
-    /* Lists */
-    .item-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
-    .list-item {
-      background: rgba(5, 7, 14, 0.55);
+    .list { display: flex; flex-direction: column; gap: 9px; max-height: 330px; overflow-y: auto; }
+    .item {
+      background: rgba(5, 7, 14, 0.56);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .list-item.done { opacity: 0.58; text-decoration: line-through; }
-    .pill {
-      font-size: 0.7rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      font-weight: 700;
-    }
+    .item.done { opacity: 0.55; text-decoration: line-through; }
+    .pill { font-size: 0.68rem; padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: var(--accent); font-weight: 700; }
 
-    /* Progress Bar */
-    .progress-wrap { background: rgba(255,255,255,0.08); height: 10px; border-radius: 999px; overflow: hidden; margin: 10px 0 16px; }
-    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width 0.3s ease; }
+    .bar-wrap { background: rgba(255, 255, 255, 0.08); height: 10px; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.25s ease; }
+
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-right: 6px; }
+    .dot.ok { background: var(--success); }
 
     /* Modal */
-    .modal-backdrop {
+    .modal-bg {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.82);
       backdrop-filter: blur(8px);
       z-index: 50;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 480px;
-      background: var(--surface-solid);
+      max-width: 460px;
+      background: var(--solid);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px;
       max-height: 90vh;
       overflow-y: auto;
     }
-    .qr-box {
-      background: #fff;
-      padding: 14px;
-      border-radius: 14px;
-      display: inline-block;
-      margin: 12px 0;
-    }
-    .sync-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--warning);
-      margin-right: 6px;
-    }
-    .sync-dot.online { background: var(--success); }
+    .qr-wrap { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; margin: 12px 0; }
 
-    /* TV Mode */
+    /* Guest & TV Modes */
+    body.guest-mode .host-only { display: none !important; }
     body.tv-mode header, body.tv-mode .non-tv { display: none !important; }
     body.tv-mode .hero { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
-    body.tv-mode #exitTvBtn { display: inline-flex !important; position: fixed; bottom: 20px; right: 20px; z-index: 40; }
-    #exitTvBtn { display: none; }
+    #exitTv { display: none; position: fixed; bottom: 20px; right: 20px; z-index: 60; }
+    body.tv-mode #exitTv { display: inline-block; }
 
-    /* Hide host-only elements in Guest Mode */
-    body.guest-mode .host-only { display: none !important; }
-
-    .toast {
+    #toast {
       position: fixed;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
+      background: var(--solid);
       border: 1px solid var(--accent);
       color: #fff;
-      padding: 10px 18px;
+      padding: 9px 18px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       z-index: 100;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
-    .toast.show { opacity: 1; }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <canvas id="fireworksCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
 
-  <div class="app-shell">
+  <div class="wrap">
     <header>
       <div class="brand">
-        <span id="headerTitle">NYE 2027 // LOUNGE</span>
-        <span id="modeBadge" class="mode-badge mode-host">HOST MODE</span>
+        <span id="siteTitle">NYE 2027 // LOUNGE</span>
+        <span id="modeBadge" class="badge host">HOST MODE</span>
       </div>
       <nav>
-        <button class="active" data-view="loungeView" onclick="switchView('loungeView', this)">Party Lounge</button>
-        <button class="host-only" data-view="checklistView" onclick="switchView('checklistView', this)">People's Checklist</button>
-        <button onclick="openModal('shareModal')">Share &amp; QR</button>
-        <button onclick="toggleTvMode()">TV Mode</button>
-        <button class="host-only" onclick="openModal('settingsModal')" title="Settings &amp; Database">⚙️ Settings</button>
+        <button id="tabLounge" class="active" type="button">Party Lounge</button>
+        <button id="tabChecklist" class="host-only" type="button">People's Checklist</button>
+        <button id="btnShare" type="button">Share &amp; QR</button>
+        <button id="btnTv" type="button">TV Mode</button>
+        <button id="btnSettings" class="host-only" type="button">⚙️ Settings</button>
       </nav>
     </header>
 
     <!-- LOUNGE VIEW -->
-    <main id="loungeView" class="view active">
+    <main id="viewLounge" class="view active">
       <section class="card hero">
         <div class="hero-sub" id="heroMeta">Hosted by Archit • Main Lounge</div>
-        <h1 style="font-size: clamp(1.5rem, 3.5vw, 2.3rem); margin-bottom: 6px;">Countdown to 2027</h1>
-        <div class="countdown-grid">
-          <div class="time-box"><div class="time-val" id="cdDays">00</div><div class="time-label">Days</div></div>
-          <div class="time-box"><div class="time-val" id="cdHours">00</div><div class="time-label">Hours</div></div>
-          <div class="time-box"><div class="time-val" id="cdMins">00</div><div class="time-label">Minutes</div></div>
-          <div class="time-box"><div class="time-val" id="cdSecs">00</div><div class="time-label">Seconds</div></div>
+        <h1 style="font-size: clamp(1.5rem, 3.8vw, 2.3rem);">Countdown to 2027</h1>
+        <div class="cd-row">
+          <div class="cd-box"><div class="cd-num" id="d">00</div><div class="cd-lbl">Days</div></div>
+          <div class="cd-box"><div class="cd-num" id="h">00</div><div class="cd-lbl">Hours</div></div>
+          <div class="cd-box"><div class="cd-num" id="m">00</div><div class="cd-lbl">Minutes</div></div>
+          <div class="cd-box"><div class="cd-num" id="s">00</div><div class="cd-lbl">Seconds</div></div>
         </div>
-        <div class="non-tv" style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:10px;">
-          <button class="primary" onclick="burstFireworks(4)">Launch Fireworks 🎆</button>
-          <span class="muted" style="align-self:center;"><span id="syncDot" class="sync-dot"></span><span id="syncStatus">Local Storage</span></span>
+        <div class="non-tv" style="display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap;">
+          <button id="btnFireworks" class="primary" type="button">Launch Fireworks 🎆</button>
+          <span class="muted"><span id="syncDot" class="dot"></span><span id="syncText">Local Storage</span></span>
         </div>
       </section>
 
-      <div class="grid-2 non-tv">
-        <!-- Custom Countdowns -->
+      <div class="grid non-tv">
         <section class="card">
           <h2>Custom Countdowns</h2>
-          <div class="form-row">
-            <input type="text" id="newCdTitle" placeholder="Event (e.g., Cake Cutting)" />
-            <input type="datetime-local" id="newCdTime" />
+          <div class="row">
+            <input id="cdTitle" type="text" placeholder="Event (e.g., Cake Cutting)" />
+            <input id="cdTime" type="datetime-local" />
           </div>
-          <button class="primary" style="width:100%; margin-bottom:14px;" onclick="addCountdown()">+ Add Countdown</button>
-          <div id="customCountdownsList" class="item-list"></div>
+          <button id="btnAddCd" class="primary" style="width:100%; margin-bottom:12px;" type="button">+ Add Countdown</button>
+          <div id="cdList" class="list"></div>
         </section>
 
-        <!-- Live Party Wall -->
         <section class="card">
           <h2>Live Party Wall</h2>
-          <div class="form-row">
-            <input type="text" id="wallAuthor" placeholder="Your name" />
+          <div class="row"><input id="wAuthor" type="text" placeholder="Your name" /></div>
+          <div class="row">
+            <input id="wMsg" type="text" placeholder="Drop a 2027 wish..." />
+            <button id="btnAddWall" class="primary" style="flex:0 0 auto;" type="button">Post</button>
           </div>
-          <div class="form-row">
-            <input type="text" id="wallMessage" placeholder="Drop a 2027 wish or shoutout..." />
-            <button class="primary" style="flex:0 0 auto;" onclick="addWallPost()">Post</button>
-          </div>
-          <div id="wallPostsList" class="item-list"></div>
+          <div id="wList" class="list"></div>
         </section>
 
-        <!-- Music Poll & Song Requests -->
         <section class="card">
           <h2>Song Requests &amp; Votes</h2>
-          <div class="form-row">
-            <input type="text" id="songTitle" placeholder="Song title" />
-            <input type="text" id="songArtist" placeholder="Artist" />
+          <div class="row">
+            <input id="sTitle" type="text" placeholder="Song title" />
+            <input id="sArtist" type="text" placeholder="Artist" />
           </div>
-          <div class="form-row">
-            <input type="text" id="songBy" placeholder="Requested by" />
-            <button class="primary" style="flex:0 0 auto;" onclick="addSong()">Request</button>
+          <div class="row">
+            <input id="sBy" type="text" placeholder="Requested by" />
+            <button id="btnAddSong" class="primary" style="flex:0 0 auto;" type="button">Request</button>
           </div>
-          <div id="songList" class="item-list"></div>
+          <div id="sList" class="list"></div>
         </section>
 
-        <!-- 2026 Wrapped Prompts -->
         <section class="card">
           <h2>2026 Wrapped Prompts</h2>
-          <div id="promptCard" style="min-height:92px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1.08rem; font-weight:600; background:rgba(5,7,14,0.6); border:1px dashed var(--accent); border-radius:14px; padding:18px; margin-bottom:14px;">
-            Tap below to pull a fun conversation prompt for the table!
+          <div id="promptBox" style="min-height:92px; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:600; background:rgba(5,7,14,0.6); border:1px dashed var(--accent); border-radius:12px; padding:16px; margin-bottom:12px;">
+            Tap below for a fun table prompt!
           </div>
-          <button class="primary" style="width:100%;" onclick="nextPrompt()">Next Prompt 🎲</button>
+          <button id="btnPrompt" class="primary" style="width:100%;" type="button">Next Prompt 🎲</button>
         </section>
       </div>
     </main>
 
-    <!-- PEOPLE'S CHECKLIST VIEW (HOST ONLY) -->
-    <main id="checklistView" class="view host-only">
-      <div class="stats-row">
-        <div class="stat-box"><div class="num" id="statTotalGuests">0</div><div class="muted">Total Guests</div></div>
-        <div class="stat-box"><div class="num" id="statCheckedIn">0</div><div class="muted">Checked In</div></div>
-        <div class="stat-box"><div class="num" id="statTasksDone">0/0</div><div class="muted">Tasks Done</div></div>
+    <!-- PEOPLE'S CHECKLIST (HOST ONLY) -->
+    <main id="viewChecklist" class="view host-only">
+      <div class="stats">
+        <div class="stat"><b id="stTotal">0</b><span class="muted">Total Guests</span></div>
+        <div class="stat"><b id="stIn">0</b><span class="muted">Checked In</span></div>
+        <div class="stat"><b id="stDone">0/0</b><span class="muted">Tasks Done</span></div>
       </div>
-
-      <div class="grid-2">
-        <!-- Guest List Manager -->
+      <div class="grid">
         <section class="card">
           <h2>Guest List Manager</h2>
-          <div class="form-row">
-            <input type="text" id="guestName" placeholder="Guest name" />
-            <select id="guestRole">
-              <option value="Guest">Guest</option>
-              <option value="VIP">VIP</option>
-              <option value="Host">Host</option>
-              <option value="DJ">DJ</option>
-            </select>
+          <div class="row">
+            <input id="gName" type="text" placeholder="Guest name" />
+            <select id="gRole"><option>Guest</option><option>VIP</option><option>Host</option><option>DJ</option></select>
           </div>
-          <div class="form-row">
-            <input type="text" id="guestNotes" placeholder="Notes (e.g., bringing mocktails)" />
-            <button class="primary" style="flex:0 0 auto;" onclick="addGuest()">+ Add Guest</button>
+          <div class="row">
+            <input id="gNotes" type="text" placeholder="Notes" />
+            <button id="btnAddGuest" class="primary" style="flex:0 0 auto;" type="button">+ Add</button>
           </div>
-          <div class="form-row">
-            <input type="text" id="guestSearch" placeholder="Search guests..." oninput="renderGuests()" />
-          </div>
-          <div id="guestList" class="item-list"></div>
+          <div class="row"><input id="gSearch" type="text" placeholder="Search guests..." /></div>
+          <div id="gList" class="list"></div>
         </section>
 
-        <!-- Host Prep Checklist -->
         <section class="card">
-          <h2>Host Prep Checklist <span id="taskPct" class="pill">0%</span></h2>
-          <div class="progress-wrap"><div id="taskProgressBar" class="progress-bar"></div></div>
-          <div class="form-row">
-            <input type="text" id="taskText" placeholder="New prep task..." />
-            <select id="taskCategory">
-              <option value="Lighting">Lighting</option>
-              <option value="Music">Music</option>
-              <option value="Food">Food</option>
-              <option value="Setup">Setup</option>
-            </select>
+          <h2>Host Prep Checklist <span id="tPct" class="pill">0%</span></h2>
+          <div class="bar-wrap"><div id="tBar" class="bar"></div></div>
+          <div class="row">
+            <input id="tText" type="text" placeholder="New task..." />
+            <select id="tCat"><option>Lighting</option><option>Music</option><option>Food</option><option>Setup</option></select>
           </div>
-          <div class="form-row">
-            <input type="text" id="taskOwner" placeholder="Assigned to" />
-            <button class="primary" style="flex:0 0 auto;" onclick="addTask()">+ Add Task</button>
+          <div class="row">
+            <input id="tOwner" type="text" placeholder="Assigned to" />
+            <button id="btnAddTask" class="primary" style="flex:0 0 auto;" type="button">+ Add</button>
           </div>
-          <div id="taskList" class="item-list"></div>
+          <div id="tList" class="list"></div>
         </section>
       </div>
     </main>
   </div>
 
-  <button id="exitTvBtn" class="primary" onclick="toggleTvMode()">Exit TV Mode</button>
+  <button id="exitTv" class="primary" type="button">Exit TV Mode</button>
 
-  <!-- SHARE & QR MODAL -->
-  <div id="shareModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('shareModal')">
+  <!-- SHARE MODAL -->
+  <div id="modalShare" class="modal-bg">
     <div class="modal" style="text-align:center;">
       <h2 style="margin-bottom:6px;">Share &amp; QR Invite</h2>
-      <p class="muted">Guests who scan this QR code open <strong>Guest Mode</strong> (countdowns, party wall &amp; songs only — no checklist access).</p>
-      <div class="qr-box">
-        <img id="qrImage" alt="Party Guest QR Code" width="180" height="180" />
-      </div>
-      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-        <button class="primary" onclick="copyLink('guest')">Copy Guest Invite Link (?mode=guest)</button>
-        <button class="host-only" onclick="copyLink('host')">Copy Private Host Link</button>
-        <button onclick="closeModal('shareModal')">Close</button>
+      <p class="muted">Scanning opens <strong>Guest Mode</strong> (no checklist or settings access).</p>
+      <div class="qr-wrap"><img id="qrImg" width="180" height="180" alt="Guest QR Code" /></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="btnCopyGuest" class="primary" type="button">Copy Guest Invite Link (?mode=guest)</button>
+        <button id="btnCopyHost" class="host-only" type="button">Copy Private Host Link</button>
+        <button class="close-modal" type="button">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- SETTINGS & DATABASE MODAL (HOST ONLY) -->
-  <div id="settingsModal" class="modal-backdrop host-only" onclick="if(event.target===this) closeModal('settingsModal')">
+  <!-- SETTINGS MODAL -->
+  <div id="modalSettings" class="modal-bg host-only">
     <div class="modal">
-      <h2 style="margin-bottom:14px;">Settings &amp; Google Sheets DB</h2>
+      <h2 style="margin-bottom:12px;">Settings &amp; Google Sheets DB</h2>
       <label class="muted">Party Title</label>
-      <input type="text" id="setPartyTitle" style="margin:4px 0 12px;" />
+      <input id="inTitle" type="text" style="margin:4px 0 10px;" />
       <label class="muted">Host Name</label>
-      <input type="text" id="setHost" style="margin:4px 0 12px;" />
+      <input id="inHost" type="text" style="margin:4px 0 10px;" />
       <label class="muted">Venue</label>
-      <input type="text" id="setVenue" style="margin:4px 0 12px;" />
-      <label class="muted">Google Apps Script Web App URL (ends in /exec)</label>
-      <input type="url" id="setSheetUrl" placeholder="https://script.google.com/macros/s/.../exec" style="margin:4px 0 12px;" />
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
-        <button class="primary" onclick="saveSettingsAndSync()">Save &amp; Sync Now</button>
-        <button onclick="exportBackup()">Export Backup (.json)</button>
-        <button onclick="closeModal('settingsModal')">Close</button>
+      <input id="inVenue" type="text" style="margin:4px 0 10px;" />
+      <label class="muted">Google Apps Script Web App URL (/exec)</label>
+      <input id="inUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="margin:4px 0 14px;" />
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button id="btnSaveSettings" class="primary" type="button">Save &amp; Sync</button>
+        <button id="btnExport" type="button">Export JSON</button>
+        <button class="close-modal" type="button">Close</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast"></div>
 
   <script>
-    // =========================================================================
-    // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT /exec URL BELOW FOR ALL DEVICES:
-    // =========================================================================
-    const DEFAULT_SHEET_URL = "YOUR_GOOGLE_APPS_SCRIPT_EXEC_URL_HERE";
+    (function () {
+      "use strict";
 
-    // Detect Guest Mode from QR code URL (?mode=guest)
-    const params = new URLSearchParams(window.location.search);
-    const IS_GUEST = params.get("mode") === "guest";
-    if (IS_GUEST) {
-      document.body.classList.add("guest-mode");
-      const badge = document.getElementById("modeBadge");
-      badge.textContent = "GUEST ACCESS";
-      badge.className = "mode-badge mode-guest";
-    }
+      // Paste your deployed Google Apps Script /exec URL below (optional; can also paste in Settings)
+      const DEFAULT_SHEET_URL = "YOUR_GOOGLE_APPS_SCRIPT_EXEC_URL_HERE";
 
-    // Safe localStorage helpers
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
+      const isGuest = new URLSearchParams(window.location.search).get("mode") === "guest";
+      if (isGuest) {
+        document.body.classList.add("guest-mode");
+        const b = document.getElementById("modeBadge");
+        b.textContent = "GUEST ACCESS";
+        b.className = "badge guest";
       }
-    }
-    function saveJSON(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-    }
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
-    }
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      const read = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+      const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-    // Default State
-    let partySettings = loadJSON("nye_settings", {
-      partyTitle: "NYE 2027 // LOUNGE",
-      host: "Archit",
-      venue: "Main Lounge",
-      sheetUrl: DEFAULT_SHEET_URL !== "YOUR_GOOGLE_APPS_SCRIPT_EXEC_URL_HERE" ? DEFAULT_SHEET_URL : ""
-    });
-
-    let countdowns = loadJSON("nye_countdowns", [
-      { id: "c1", title: "Snacks & Mocktails Open", targetTime: "2026-12-31T20:30", color: "#38bdf8" },
-      { id: "c2", title: "Peak Dance Floor Drop", targetTime: "2026-12-31T22:30", color: "#a855f7" }
-    ]);
-    let wallPosts = loadJSON("nye_wall", [
-      { id: "w1", author: "Archit", message: "Welcome to NYE 2027! Drop your best wishes here.", timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }
-    ]);
-    let songs = loadJSON("nye_songs", [
-      { id: "s1", title: "Blinding Lights", artist: "The Weeknd", votes: 4, requestedBy: "Archit" },
-      { id: "s2", title: "Starboy", artist: "The Weeknd", votes: 3, requestedBy: "Host" }
-    ]);
-    let guests = loadJSON("nye_guests", [
-      { id: "g1", name: "Archit", status: "Confirmed", checkedIn: true, role: "Host", notes: "Main host" }
-    ]);
-    let tasks = loadJSON("nye_tasks", [
-      { id: "t1", category: "Lighting", task: "Turn on LED strips & fairy lights", assignedTo: "Archit", completed: true },
-      { id: "t2", category: "Music", task: "Test main speaker & TV visuals", assignedTo: "Archit", completed: false }
-    ]);
-
-    const prompts = [
-      "What was your most unexpected favorite memory of 2026?",
-      "Show the 5th photo in your camera roll and explain it.",
-      "What is one bold prediction you have for 2027?",
-      "Which song defined your entire 2026?",
-      "What is a new skill you want to unlock before next New Year?",
-      "Best meal or snack you tried this year?"
-    ];
-    let promptIdx = 0;
-
-    function getActiveSheetUrl() {
-      if (partySettings.sheetUrl && partySettings.sheetUrl.startsWith("http")) return partySettings.sheetUrl;
-      if (DEFAULT_SHEET_URL && DEFAULT_SHEET_URL.startsWith("http")) return DEFAULT_SHEET_URL;
-      return "";
-    }
-
-    // Navigation & Modals
-    function switchView(viewId, btn) {
-      if (IS_GUEST && viewId === "checklistView") return;
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById(viewId).classList.add("active");
-      document.querySelectorAll("nav button[data-view]").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-
-    function openModal(id) {
-      if (id === "shareModal") updateQrCode();
-      if (id === "settingsModal") {
-        document.getElementById("setPartyTitle").value = partySettings.partyTitle || "";
-        document.getElementById("setHost").value = partySettings.host || "";
-        document.getElementById("setVenue").value = partySettings.venue || "";
-        document.getElementById("setSheetUrl").value = getActiveSheetUrl();
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2400);
       }
-      document.getElementById(id).classList.add("open");
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    function toggleTvMode() { document.body.classList.toggle("tv-mode"); }
+      const state = {
+        settings: read("nye27_settings", {
+          partyTitle: "NYE 2027 // LOUNGE",
+          host: "Archit",
+          venue: "Main Lounge",
+          sheetUrl: DEFAULT_SHEET_URL.startsWith("http") ? DEFAULT_SHEET_URL : ""
+        }),
+        countdowns: read("nye27_cd", [
+          { id: "c1", title: "Snacks & Mocktails Open", targetTime: "2026-12-31T20:30" },
+          { id: "c2", title: "Peak Dance Floor Drop", targetTime: "2026-12-31T22:30" }
+        ]),
+        wall: read("nye27_wall", [
+          { id: "w1", author: "Archit", message: "Happy New Year 2027! Drop a wish here.", timestamp: "Live" }
+        ]),
+        songs: read("nye27_songs", [
+          { id: "s1", title: "Blinding Lights", artist: "The Weeknd", votes: 4, requestedBy: "Archit" },
+          { id: "s2", title: "Starboy", artist: "The Weeknd", votes: 3, requestedBy: "Host" }
+        ]),
+        guests: read("nye27_guests", [
+          { id: "g1", name: "Archit", role: "Host", notes: "Main host", checkedIn: true }
+        ]),
+        tasks: read("nye27_tasks", [
+          { id: "t1", category: "Lighting", task: "Turn on LED strips & fairy lights", assignedTo: "Archit", completed: true },
+          { id: "t2", category: "Music", task: "Test main speaker & TV visuals", assignedTo: "Archit", completed: false }
+        ])
+      };
 
-    function getGuestUrl() {
-      const url = new URL(window.location.href);
-      url.searchParams.set("mode", "guest");
-      return url.toString();
-    }
-    function getHostUrl() {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("mode");
-      return url.toString();
-    }
-    function updateQrCode() {
-      const guestUrl = encodeURIComponent(getGuestUrl());
-      document.getElementById("qrImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${guestUrl}`;
-    }
-    function copyLink(type) {
-      const target = type === "guest" ? getGuestUrl() : getHostUrl();
-      navigator.clipboard.writeText(target).then(() => {
-        showToast(type === "guest" ? "Guest Invite Link copied!" : "Private Host Link copied!");
-      }).catch(() => showToast("Copy failed — copy from address bar"));
-    }
+      const prompts = [
+        "What was your most unexpected favorite memory of 2026?",
+        "Show the 5th photo in your camera roll and explain it.",
+        "What is one bold prediction you have for 2027?",
+        "Which song defined your entire 2026?",
+        "What new skill do you want to unlock in 2027?"
+      ];
+      let pIdx = 0;
 
-    // Branding
-    function renderBranding() {
-      document.getElementById("headerTitle").textContent = partySettings.partyTitle || "NYE 2027 // LOUNGE";
-      document.getElementById("heroMeta").textContent = `Hosted by ${partySettings.host || "Host"} • ${partySettings.venue || "Main Lounge"}`;
-    }
-
-    // Main Countdown
-    const targetNYE = new Date("2027-01-01T00:00:00").getTime();
-    function updateMainCountdown() {
-      const diff = Math.max(0, targetNYE - Date.now());
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
-      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
-      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
-      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
-      if (diff === 0) burstFireworks(2);
-      renderCustomCountdowns();
-    }
-
-    // Custom Countdowns
-    function renderCustomCountdowns() {
-      const el = document.getElementById("customCountdownsList");
-      if (!countdowns.length) { el.innerHTML = `<div class="muted">No custom timers yet.</div>`; return; }
-      el.innerHTML = countdowns.map(c => {
-        const diff = new Date(c.targetTime).getTime() - Date.now();
-        const label = diff <= 0 ? "LIVE NOW 🎉" : `${Math.floor(diff / 3600000)}h ${Math.floor((diff % 3600000) / 60000)}m ${Math.floor((diff % 60000) / 1000)}s`;
-        return `<div class="list-item">
-          <div><div style="font-weight:700;">${escapeHtml(c.title)}</div><div class="muted">${label}</div></div>
-          <button class="small danger" onclick="deleteCountdown('${c.id}')">×</button>
-        </div>`;
-      }).join("");
-    }
-    function addCountdown() {
-      const title = document.getElementById("newCdTitle").value.trim();
-      const targetTime = document.getElementById("newCdTime").value;
-      if (!title || !targetTime) return showToast("Enter a title and date/time");
-      countdowns.push({ id: "c" + Date.now(), title, targetTime, color: "#38bdf8" });
-      saveJSON("nye_countdowns", countdowns);
-      document.getElementById("newCdTitle").value = "";
-      renderCustomCountdowns();
-      pushTab("Countdowns", countdowns);
-    }
-    function deleteCountdown(id) {
-      countdowns = countdowns.filter(c => c.id !== id);
-      saveJSON("nye_countdowns", countdowns);
-      renderCustomCountdowns();
-      pushTab("Countdowns", countdowns);
-    }
-
-    // Wall Posts
-    function renderWall() {
-      const el = document.getElementById("wallPostsList");
-      if (!wallPosts.length) { el.innerHTML = `<div class="muted">Be the first to post!</div>`; return; }
-      el.innerHTML = [...wallPosts].reverse().map(p => `
-        <div class="list-item" style="align-items:flex-start;">
-          <div>
-            <div style="font-weight:700; color:var(--accent);">${escapeHtml(p.author)} <span class="muted" style="font-weight:400;">• ${escapeHtml(p.timestamp)}</span></div>
-            <div>${escapeHtml(p.message)}</div>
-          </div>
-        </div>`).join("");
-    }
-    function addWallPost() {
-      const author = document.getElementById("wallAuthor").value.trim() || "Guest";
-      const message = document.getElementById("wallMessage").value.trim();
-      if (!message) return showToast("Write a message first");
-      wallPosts.push({ id: "w" + Date.now(), author, message, timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-      saveJSON("nye_wall", wallPosts);
-      document.getElementById("wallMessage").value = "";
-      renderWall();
-      pushTab("WallPosts", wallPosts);
-    }
-
-    // Songs
-    function renderSongs() {
-      const el = document.getElementById("songList");
-      const sorted = [...songs].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
-      el.innerHTML = sorted.map(s => `
-        <div class="list-item">
-          <div>
-            <div style="font-weight:700;">${escapeHtml(s.title)}</div>
-            <div class="muted">${escapeHtml(s.artist || "Unknown")} • by ${escapeHtml(s.requestedBy || "Guest")}</div>
-          </div>
-          <button class="small primary" onclick="voteSong('${s.id}')">▲ ${Number(s.votes) || 0}</button>
-        </div>`).join("");
-    }
-    function addSong() {
-      const title = document.getElementById("songTitle").value.trim();
-      if (!title) return showToast("Enter a song title");
-      songs.push({
-        id: "s" + Date.now(),
-        title,
-        artist: document.getElementById("songArtist").value.trim() || "Unknown",
-        votes: 1,
-        requestedBy: document.getElementById("songBy").value.trim() || "Guest"
-      });
-      saveJSON("nye_songs", songs);
-      document.getElementById("songTitle").value = "";
-      document.getElementById("songArtist").value = "";
-      renderSongs();
-      pushTab("SongVotes", songs);
-    }
-    function voteSong(id) {
-      const song = songs.find(s => s.id === id);
-      if (!song) return;
-      song.votes = (Number(song.votes) || 0) + 1;
-      saveJSON("nye_songs", songs);
-      renderSongs();
-      pushTab("SongVotes", songs);
-    }
-
-    // Wrapped Prompt
-    function nextPrompt() {
-      document.getElementById("promptCard").textContent = prompts[promptIdx % prompts.length];
-      promptIdx++;
-    }
-
-    // Host Checklist: Guests & Tasks
-    function renderGuests() {
-      const q = (document.getElementById("guestSearch")?.value || "").toLowerCase();
-      const filtered = guests.filter(g => String(g.name).toLowerCase().includes(q));
-      const el = document.getElementById("guestList");
-      el.innerHTML = filtered.map(g => {
-        const checked = g.checkedIn === true || g.checkedIn === "TRUE";
-        return `<div class="list-item ${checked ? "done" : ""}">
-          <div>
-            <div style="font-weight:700;">${escapeHtml(g.name)} <span class="pill">${escapeHtml(g.role || "Guest")}</span></div>
-            <div class="muted">${escapeHtml(g.notes || "")}</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="small ${checked ? "" : "primary"}" onclick="toggleGuest('${g.id}')">${checked ? "Undo" : "Check In"}</button>
-            <button class="small danger" onclick="deleteGuest('${g.id}')">×</button>
-          </div>
-        </div>`;
-      }).join("");
-      document.getElementById("statTotalGuests").textContent = guests.length;
-      document.getElementById("statCheckedIn").textContent = guests.filter(g => g.checkedIn === true || g.checkedIn === "TRUE").length;
-    }
-    function addGuest() {
-      const name = document.getElementById("guestName").value.trim();
-      if (!name) return showToast("Enter guest name");
-      guests.push({ id: "g" + Date.now(), name, status: "Confirmed", checkedIn: false, role: document.getElementById("guestRole").value, notes: document.getElementById("guestNotes").value.trim() });
-      saveJSON("nye_guests", guests);
-      document.getElementById("guestName").value = "";
-      document.getElementById("guestNotes").value = "";
-      renderGuests();
-      pushTab("Guests", guests);
-    }
-    function toggleGuest(id) {
-      const g = guests.find(x => x.id === id);
-      if (!g) return;
-      g.checkedIn = !(g.checkedIn === true || g.checkedIn === "TRUE");
-      saveJSON("nye_guests", guests);
-      renderGuests();
-      pushTab("Guests", guests);
-    }
-    function deleteGuest(id) {
-      guests = guests.filter(x => x.id !== id);
-      saveJSON("nye_guests", guests);
-      renderGuests();
-      pushTab("Guests", guests);
-    }
-
-    function renderTasks() {
-      const el = document.getElementById("taskList");
-      const doneCount = tasks.filter(t => t.completed === true || t.completed === "TRUE").length;
-      const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
-      document.getElementById("statTasksDone").textContent = `${doneCount}/${tasks.length}`;
-      document.getElementById("taskPct").textContent = `${pct}%`;
-      document.getElementById("taskProgressBar").style.width = `${pct}%`;
-      el.innerHTML = tasks.map(t => {
-        const done = t.completed === true || t.completed === "TRUE";
-        return `<div class="list-item ${done ? "done" : ""}">
-          <div>
-            <div style="font-weight:700;">${escapeHtml(t.task)} <span class="pill">${escapeHtml(t.category)}</span></div>
-            <div class="muted">Assigned: ${escapeHtml(t.assignedTo || "Host")}</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="small ${done ? "" : "primary"}" onclick="toggleTask('${t.id}')">${done ? "Undo" : "Done"}</button>
-            <button class="small danger" onclick="deleteTask('${t.id}')">×</button>
-          </div>
-        </div>`;
-      }).join("");
-    }
-    function addTask() {
-      const task = document.getElementById("taskText").value.trim();
-      if (!task) return showToast("Enter a task");
-      tasks.push({ id: "t" + Date.now(), category: document.getElementById("taskCategory").value, task, assignedTo: document.getElementById("taskOwner").value.trim() || "Host", completed: false });
-      saveJSON("nye_tasks", tasks);
-      document.getElementById("taskText").value = "";
-      renderTasks();
-      pushTab("Checklist", tasks);
-    }
-    function toggleTask(id) {
-      const t = tasks.find(x => x.id === id);
-      if (!t) return;
-      t.completed = !(t.completed === true || t.completed === "TRUE");
-      saveJSON("nye_tasks", tasks);
-      renderTasks();
-      pushTab("Checklist", tasks);
-    }
-    function deleteTask(id) {
-      tasks = tasks.filter(x => x.id !== id);
-      saveJSON("nye_tasks", tasks);
-      renderTasks();
-      pushTab("Checklist", tasks);
-    }
-
-    // Google Sheets Sync
-    function setSyncState(online, text) {
-      document.getElementById("syncDot").className = online ? "sync-dot online" : "sync-dot";
-      document.getElementById("syncStatus").textContent = text;
-    }
-
-    async function pullFromSheets() {
-      const url = getActiveSheetUrl();
-      if (!url) return setSyncState(false, "Local Storage");
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-        if (json.status === "ok" && json.data) {
-          if (Array.isArray(json.data.Countdowns)) { countdowns = json.data.Countdowns; saveJSON("nye_countdowns", countdowns); }
-          if (Array.isArray(json.data.WallPosts)) { wallPosts = json.data.WallPosts; saveJSON("nye_wall", wallPosts); }
-          if (Array.isArray(json.data.SongVotes)) { songs = json.data.SongVotes; saveJSON("nye_songs", songs); }
-          if (!IS_GUEST && Array.isArray(json.data.Guests)) { guests = json.data.Guests; saveJSON("nye_guests", guests); }
-          if (!IS_GUEST && Array.isArray(json.data.Checklist)) { tasks = json.data.Checklist; saveJSON("nye_tasks", tasks); }
-          if (Array.isArray(json.data.Settings)) {
-            json.data.Settings.forEach(row => {
-              if (row.key && row.value) partySettings[row.key] = row.value;
-            });
-            saveJSON("nye_settings", partySettings);
-          }
-          renderAll();
-          setSyncState(true, "Synced with Google Sheets");
-        }
-      } catch (err) {
-        setSyncState(false, "Offline / Sync Error");
+      function sheetUrl() {
+        if (state.settings.sheetUrl && state.settings.sheetUrl.startsWith("http")) return state.settings.sheetUrl;
+        return DEFAULT_SHEET_URL.startsWith("http") ? DEFAULT_SHEET_URL : "";
       }
-    }
 
-    async function pushTab(tabName, rows) {
-      const url = getActiveSheetUrl();
-      if (!url) return;
-      try {
-        await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ tab: tabName, rows })
-        });
-        setSyncState(true, "Saved to Google Sheets");
-      } catch (err) {
-        setSyncState(false, "Save failed (saved locally)");
+      function setSync(ok, msg) {
+        $("syncDot").className = ok ? "dot ok" : "dot";
+        $("syncText").textContent = msg;
       }
-    }
 
-    function saveSettingsAndSync() {
-      partySettings.partyTitle = document.getElementById("setPartyTitle").value.trim() || "NYE 2027 // LOUNGE";
-      partySettings.host = document.getElementById("setHost").value.trim() || "Archit";
-      partySettings.venue = document.getElementById("setVenue").value.trim() || "Main Lounge";
-      partySettings.sheetUrl = document.getElementById("setSheetUrl").value.trim();
-      saveJSON("nye_settings", partySettings);
-      renderBranding();
-      pushTab("Settings", [
-        { key: "partyTitle", value: partySettings.partyTitle },
-        { key: "host", value: partySettings.host },
-        { key: "venue", value: partySettings.venue },
-        { key: "updatedAt", value: new Date().toISOString() }
-      ]);
-      pullFromSheets();
-      closeModal("settingsModal");
-      showToast("Settings saved & syncing!");
-    }
+      // Main Countdown to Jan 1, 2027
+      const targetMs = new Date(2027, 0, 1, 0, 0, 0).getTime();
+      function tick() {
+        const diff = Math.max(0, targetMs - Date.now());
+        $("d").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+        $("h").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+        $("m").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        $("s").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        renderCountdowns();
+      }
 
-    function exportBackup() {
-      const data = { partySettings, countdowns, wallPosts, songs, guests, tasks };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "nye-2027-backup.json";
-      a.click();
-    }
+      function renderBranding() {
+        $("siteTitle").textContent = state.settings.partyTitle || "NYE 2027 // LOUNGE";
+        $("heroMeta").textContent = `Hosted by ${state.settings.host || "Host"} • ${state.settings.venue || "Main Lounge"}`;
+      }
 
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
+      function renderCountdowns() {
+        const box = $("cdList");
+        if (!state.countdowns.length) { box.innerHTML = `<div class="muted">No custom timers yet.</div>`; return; }
+        box.innerHTML = state.countdowns.map((c) => {
+          const diff = new Date(c.targetTime).getTime() - Date.now();
+          const txt = isNaN(diff) ? esc(c.targetTime) : diff <= 0 ? "LIVE NOW 🎉" : `${Math.floor(diff / 3600000)}h ${Math.floor((diff % 3600000) / 60000)}m ${Math.floor((diff % 60000) / 1000)}s`;
+          return `<div class="item"><div><strong>${esc(c.title)}</strong><div class="muted">${txt}</div></div><button class="sm danger" data-del-cd="${esc(c.id)}" type="button">×</button></div>`;
+        }).join("");
+      }
 
-    function renderAll() {
-      renderBranding();
-      renderCustomCountdowns();
-      renderWall();
-      renderSongs();
-      if (!IS_GUEST) {
+      function renderWall() {
+        $("wList").innerHTML = [...state.wall].reverse().map((p) =>
+          `<div class="item" style="align-items:flex-start;"><div><strong style="color:var(--accent);">${esc(p.author)}</strong> <span class="muted">• ${esc(p.timestamp)}</span><div>${esc(p.message)}</div></div></div>`
+        ).join("");
+      }
+
+      function renderSongs() {
+        const sorted = [...state.songs].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
+        $("sList").innerHTML = sorted.map((s) =>
+          `<div class="item"><div><strong>${esc(s.title)}</strong><div class="muted">${esc(s.artist)} • by ${esc(s.requestedBy)}</div></div><button class="sm primary" data-vote="${esc(s.id)}" type="button">▲ ${Number(s.votes) || 0}</button></div>`
+        ).join("");
+      }
+
+      function renderGuests() {
+        if (isGuest) return;
+        const q = $("gSearch").value.toLowerCase();
+        const list = state.guests.filter((g) => String(g.name).toLowerCase().includes(q));
+        $("gList").innerHTML = list.map((g) => {
+          const checked = g.checkedIn === true || g.checkedIn === "TRUE";
+          return `<div class="item ${checked ? "done" : ""}"><div><strong>${esc(g.name)}</strong> <span class="pill">${esc(g.role || "Guest")}</span><div class="muted">${esc(g.notes || "")}</div></div><div style="display:flex;gap:6px;"><button class="sm ${checked ? "" : "primary"}" data-tog-g="${esc(g.id)}" type="button">${checked ? "Undo" : "In"}</button><button class="sm danger" data-del-g="${esc(g.id)}" type="button">×</button></div></div>`;
+        }).join("");
+        $("stTotal").textContent = state.guests.length;
+        $("stIn").textContent = state.guests.filter((g) => g.checkedIn === true || g.checkedIn === "TRUE").length;
+      }
+
+      function renderTasks() {
+        if (isGuest) return;
+        const done = state.tasks.filter((t) => t.completed === true || t.completed === "TRUE").length;
+        const pct = state.tasks.length ? Math.round((done / state.tasks.length) * 100) : 0;
+        $("stDone").textContent = `${done}/${state.tasks.length}`;
+        $("tPct").textContent = `${pct}%`;
+        $("tBar").style.width = `${pct}%`;
+        $("tList").innerHTML = state.tasks.map((t) => {
+          const ok = t.completed === true || t.completed === "TRUE";
+          return `<div class="item ${ok ? "done" : ""}"><div><strong>${esc(t.task)}</strong> <span class="pill">${esc(t.category)}</span><div class="muted">${esc(t.assignedTo || "Host")}</div></div><div style="display:flex;gap:6px;"><button class="sm ${ok ? "" : "primary"}" data-tog-t="${esc(t.id)}" type="button">${ok ? "Undo" : "Done"}</button><button class="sm danger" data-del-t="${esc(t.id)}" type="button">×</button></div></div>`;
+        }).join("");
+      }
+
+      function renderAll() {
+        renderBranding();
+        renderCountdowns();
+        renderWall();
+        renderSongs();
         renderGuests();
         renderTasks();
       }
-    }
 
-    // Fireworks Canvas
-    const canvas = document.getElementById("fireworksCanvas");
-    const ctx = canvas.getContext("2d");
-    let particles = [];
-    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+      // Google Sheets Sync
+      async function pull() {
+        const url = sheetUrl();
+        if (!url) return setSync(false, "Local Storage");
+        try {
+          const r = await fetch(url);
+          const j = await r.json();
+          if (j.status === "ok" && j.data) {
+            if (Array.isArray(j.data.Countdowns)) { state.countdowns = j.data.Countdowns; write("nye27_cd", state.countdowns); }
+            if (Array.isArray(j.data.WallPosts)) { state.wall = j.data.WallPosts; write("nye27_wall", state.wall); }
+            if (Array.isArray(j.data.SongVotes)) { state.songs = j.data.SongVotes; write("nye27_songs", state.songs); }
+            if (!isGuest && Array.isArray(j.data.Guests)) { state.guests = j.data.Guests; write("nye27_guests", state.guests); }
+            if (!isGuest && Array.isArray(j.data.Checklist)) { state.tasks = j.data.Checklist; write("nye27_tasks", state.tasks); }
+            if (Array.isArray(j.data.Settings)) {
+              j.data.Settings.forEach((row) => { if (row.key && row.value) state.settings[row.key] = row.value; });
+              write("nye27_settings", state.settings);
+            }
+            renderAll();
+            setSync(true, "Synced with Google Sheets");
+          }
+        } catch {
+          setSync(false, "Offline / Sync Error");
+        }
+      }
 
-    function spawnFirework(x, y) {
-      const colors = ["#38bdf8", "#a855f7", "#22c55e", "#f59e0b", "#f43f5e", "#e2e8f0"];
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
-        const speed = 1.5 + Math.random() * 4;
-        particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed
+      async function push(tab, rows) {
+        const url = sheetUrl();
+        if (!url) return;
+        try {
+          await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ tab, rows })
+          });
+          setSync(true, "Saved to Google Sheets");
+        } catch {
+          setSync(false, "Saved locally");
+        }
+      }
+
+      // Navigation & Modal Events
+      $("tabLounge").addEventListener("click", () => {
+        $("viewLounge").classList.add("active");
+        $("viewChecklist").classList.remove("active");
+        $("tabLounge").classList.add("active");
+        $("tabChecklist").classList.remove("active");
+      });
+      $("tabChecklist").addEventListener("click", () => {
+        if (isGuest) return;
+        $("viewChecklist").classList.add("active");
+        $("viewLounge").classList.remove("active");
+        $("tabChecklist").classList.add("active");
+        $("tabLounge").classList.remove("active");
+      });
+      $("btnTv").addEventListener("click", () => document.body.classList.toggle("tv-mode"));
+      $("exitTv").addEventListener("click", () => document.body.classList.remove("tv-mode"));
+
+      $("btnShare").addEventListener("click", () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set("mode", "guest");
+        $("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(u.toString());
+        $("modalShare").classList.add("open");
+      });
+      $("btnSettings").addEventListener("click", () => {
+        $("inTitle").value = state.settings.partyTitle || "";
+        $("inHost").value = state.settings.host || "";
+        $("inVenue").value = state.settings.venue || "";
+        $("inUrl").value = sheetUrl();
+        $("modalSettings").classList.add("open");
+      });
+      document.querySelectorAll(".close-modal").forEach((b) => b.addEventListener("click", () => {
+        document.querySelectorAll(".modal-bg").forEach((m) => m.classList.remove("open"));
+      }));
+      document.querySelectorAll(".modal-bg").forEach((m) => m.addEventListener("click", (e) => {
+        if (e.target === m) m.classList.remove("open");
+      }));
+
+      $("btnCopyGuest").addEventListener("click", () => {
+        const u = new URL(window.location.href); u.searchParams.set("mode", "guest");
+        navigator.clipboard.writeText(u.toString()).then(() => toast("Guest Invite Link copied!"));
+      });
+      $("btnCopyHost").addEventListener("click", () => {
+        const u = new URL(window.location.href); u.searchParams.delete("mode");
+        navigator.clipboard.writeText(u.toString()).then(() => toast("Private Host Link copied!"));
+      });
+
+      $("btnSaveSettings").addEventListener("click", () => {
+        state.settings.partyTitle = $("inTitle").value.trim() || "NYE 2027 // LOUNGE";
+        state.settings.host = $("inHost").value.trim() || "Archit";
+        state.settings.venue = $("inVenue").value.trim() || "Main Lounge";
+        state.settings.sheetUrl = $("inUrl").value.trim();
+        write("nye27_settings", state.settings);
+        renderBranding();
+        push("Settings", [
+          { key: "partyTitle", value: state.settings.partyTitle },
+          { key: "host", value: state.settings.host },
+          { key: "venue", value: state.settings.venue },
+          { key: "updatedAt", value: new Date().toISOString() }
+        ]);
+        pull();
+        $("modalSettings").classList.remove("open");
+        toast("Settings saved!");
+      });
+
+      $("btnExport").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+        a.download = "nye-2027-backup.json";
+        a.click();
+      });
+
+      // Add Actions
+      $("btnAddCd").addEventListener("click", () => {
+        const title = $("cdTitle").value.trim();
+        const targetTime = $("cdTime").value;
+        if (!title || !targetTime) return toast("Enter title and date/time");
+        state.countdowns.push({ id: "c" + Date.now(), title, targetTime });
+        write("nye27_cd", state.countdowns);
+        $("cdTitle").value = "";
+        renderCountdowns();
+        push("Countdowns", state.countdowns);
+      });
+      $("btnAddWall").addEventListener("click", () => {
+        const msg = $("wMsg").value.trim();
+        if (!msg) return toast("Write a message first");
+        state.wall.push({ id: "w" + Date.now(), author: $("wAuthor").value.trim() || "Guest", message: msg, timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        write("nye27_wall", state.wall);
+        $("wMsg").value = "";
+        renderWall();
+        push("WallPosts", state.wall);
+      });
+      $("btnAddSong").addEventListener("click", () => {
+        const title = $("sTitle").value.trim();
+        if (!title) return toast("Enter song title");
+        state.songs.push({ id: "s" + Date.now(), title, artist: $("sArtist").value.trim() || "Unknown", votes: 1, requestedBy: $("sBy").value.trim() || "Guest" });
+        write("nye27_songs", state.songs);
+        $("sTitle").value = ""; $("sArtist").value = "";
+        renderSongs();
+        push("SongVotes", state.songs);
+      });
+      $("btnPrompt").addEventListener("click", () => {
+        $("promptBox").textContent = prompts[pIdx % prompts.length];
+        pIdx++;
+      });
+      $("btnAddGuest").addEventListener("click", () => {
+        const name = $("gName").value.trim();
+        if (!name) return toast("Enter guest name");
+        state.guests.push({ id: "g" + Date.now(), name, role: $("gRole").value, notes: $("gNotes").value.trim(), checkedIn: false });
+        write("nye27_guests", state.guests);
+        $("gName").value = ""; $("gNotes").value = "";
+        renderGuests();
+        push("Guests", state.guests);
+      });
+      $("gSearch").addEventListener("input", renderGuests);
+      $("btnAddTask").addEventListener("click", () => {
+        const task = $("tText").value.trim();
+        if (!task) return toast("Enter a task");
+        state.tasks.push({ id: "t" + Date.now(), category: $("tCat").value, task, assignedTo: $("tOwner").value.trim() || "Host", completed: false });
+        write("nye27_tasks", state.tasks);
+        $("tText").value = "";
+        renderTasks();
+        push("Checklist", state.tasks);
+      });
+
+      // Delegated Clicks for Dynamic Lists
+      document.addEventListener("click", (e) => {
+        const t = e.target;
+        if (t.dataset.delCd) {
+          state.countdowns = state.countdowns.filter((c) => c.id !== t.dataset.delCd);
+          write("nye27_cd", state.countdowns); renderCountdowns(); push("Countdowns", state.countdowns);
+        } else if (t.dataset.vote) {
+          const s = state.songs.find((x) => x.id === t.dataset.vote);
+          if (s) { s.votes = (Number(s.votes) || 0) + 1; write("nye27_songs", state.songs); renderSongs(); push("SongVotes", state.songs); }
+        } else if (t.dataset.togG) {
+          const g = state.guests.find((x) => x.id === t.dataset.togG);
+          if (g) { g.checkedIn = !(g.checkedIn === true || g.checkedIn === "TRUE"); write("nye27_guests", state.guests); renderGuests(); push("Guests", state.guests); }
+        } else if (t.dataset.delG) {
+          state.guests = state.guests.filter((x) => x.id !== t.dataset.delG);
+          write("nye27_guests", state.guests); renderGuests(); push("Guests", state.guests);
+        } else if (t.dataset.togT) {
+          const k = state.tasks.find((x) => x.id === t.dataset.togT);
+          if (k) { k.completed = !(k.completed === true || k.completed === "TRUE"); write("nye27_tasks", state.tasks); renderTasks(); push("Checklist", state.tasks); }
+        } else if (t.dataset.delT) {
+          state.tasks = state.tasks.filter((x) => x.id !== t.dataset.delT);
+          write("nye27_tasks", state.tasks); renderTasks(); push("Checklist", state.tasks);
+        }
+      });
+
+      // Fireworks Canvas
+      const canvas = $("fxCanvas");
+      const ctx = canvas.getContext("2d");
+      let parts = [];
+      const fit = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+      window.addEventListener("resize", fit); fit();
+      function boom(x, y) {
+        const cols = ["#38bdf8", "#a855f7", "#22c55e", "#f59e0b", "#f43f5e", "#e2e8f0"];
+        const c = cols[Math.floor(Math.random() * cols.length)];
+        for (let i = 0; i < 32; i++) {
+          const a = (Math.PI * 2 * i) / 32 + Math.random() * 0.2;
+          const sp = 1.6 + Math.random() * 4;
+          parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, a: 1, c });
+        }
+      }
+      $("btnFireworks").addEventListener("click", () => {
+        for (let i = 0; i < 4; i++) boom(Math.random() * canvas.width * 0.8 + canvas.width * 0.1, Math.random() * canvas.height * 0.4 + 60);
+      });
+      (function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts = parts.filter((p) => p.a > 0.03);
+        for (const p of parts) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.a -= 0.016;
+          ctx.globalAlpha = p.a; ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loop);
+      })();
+
+      // Start
+      renderAll();
+      tick();
+      setInterval(tick, 1000);
+      pull();
+      setInterval(pull, 30000);
+    })();
+  </script>
+</body>
+</html>
