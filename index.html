@@ -124,7 +124,6 @@
 
     .muted { color: var(--muted); font-size: 0.84rem; }
 
-    /* Hero Countdown */
     .hero {
       text-align: center;
       padding: 34px 18px;
@@ -181,7 +180,6 @@
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-right: 6px; }
     .dot.ok { background: var(--success); }
 
-    /* Modal */
     .modal-bg {
       display: none;
       position: fixed;
@@ -206,7 +204,6 @@
     }
     .qr-wrap { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; margin: 12px 0; }
 
-    /* Guest & TV Modes */
     body.guest-mode .host-only { display: none !important; }
     body.tv-mode header, body.tv-mode .non-tv { display: none !important; }
     body.tv-mode .hero { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; }
@@ -247,11 +244,10 @@
         <button id="tabChecklist" class="host-only" type="button">People's Checklist</button>
         <button id="btnShare" type="button">Share &amp; QR</button>
         <button id="btnTv" type="button">TV Mode</button>
-        <button id="btnSettings" class="host-only" type="button">⚙️ Settings</button>
+        <button id="btnSettings" class="host-only" type="button">Settings</button>
       </nav>
     </header>
 
-    <!-- LOUNGE VIEW -->
     <main id="viewLounge" class="view active">
       <section class="card hero">
         <div class="hero-sub" id="heroMeta">Hosted by Archit • Main Lounge</div>
@@ -263,8 +259,8 @@
           <div class="cd-box"><div class="cd-num" id="s">00</div><div class="cd-lbl">Seconds</div></div>
         </div>
         <div class="non-tv" style="display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap;">
-          <button id="btnFireworks" class="primary" type="button">Launch Fireworks 🎆</button>
-          <span class="muted"><span id="syncDot" class="dot"></span><span id="syncText">Local Storage</span></span>
+          <button id="btnFireworks" class="primary" type="button">Launch Fireworks</button>
+          <span class="muted"><span id="syncDot" class="dot"></span><span id="syncText">Connecting...</span></span>
         </div>
       </section>
 
@@ -307,12 +303,11 @@
           <div id="promptBox" style="min-height:92px; display:flex; align-items:center; justify-content:center; text-align:center; font-weight:600; background:rgba(5,7,14,0.6); border:1px dashed var(--accent); border-radius:12px; padding:16px; margin-bottom:12px;">
             Tap below for a fun table prompt!
           </div>
-          <button id="btnPrompt" class="primary" style="width:100%;" type="button">Next Prompt 🎲</button>
+          <button id="btnPrompt" class="primary" style="width:100%;" type="button">Next Prompt</button>
         </section>
       </div>
     </main>
 
-    <!-- PEOPLE'S CHECKLIST (HOST ONLY) -->
     <main id="viewChecklist" class="view host-only">
       <div class="stats">
         <div class="stat"><b id="stTotal">0</b><span class="muted">Total Guests</span></div>
@@ -353,7 +348,6 @@
 
   <button id="exitTv" class="primary" type="button">Exit TV Mode</button>
 
-  <!-- SHARE MODAL -->
   <div id="modalShare" class="modal-bg">
     <div class="modal" style="text-align:center;">
       <h2 style="margin-bottom:6px;">Share &amp; QR Invite</h2>
@@ -367,7 +361,6 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL -->
   <div id="modalSettings" class="modal-bg host-only">
     <div class="modal">
       <h2 style="margin-bottom:12px;">Settings &amp; Google Sheets DB</h2>
@@ -378,7 +371,7 @@
       <label class="muted">Venue</label>
       <input id="inVenue" type="text" style="margin:4px 0 10px;" />
       <label class="muted">Google Apps Script Web App URL (/exec)</label>
-      <input id="inUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="margin:4px 0 14px;" />
+      <input id="inUrl" type="url" style="margin:4px 0 14px;" />
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button id="btnSaveSettings" class="primary" type="button">Save &amp; Sync</button>
         <button id="btnExport" type="button">Export JSON</button>
@@ -393,8 +386,7 @@
     (function () {
       "use strict";
 
-      // Paste your deployed Google Apps Script /exec URL below (optional; can also paste in Settings)
-      const DEFAULT_SHEET_URL = "YOUR_GOOGLE_APPS_SCRIPT_EXEC_URL_HERE";
+      const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbwuUIxgjDWHDr4744gLl0fyQ-SJh-wlzVSba1iTXkff6xfpONX7sOkx4YJObLurtw7AGA/exec";
 
       const isGuest = new URLSearchParams(window.location.search).get("mode") === "guest";
       if (isGuest) {
@@ -421,7 +413,7 @@
           partyTitle: "NYE 2027 // LOUNGE",
           host: "Archit",
           venue: "Main Lounge",
-          sheetUrl: DEFAULT_SHEET_URL.startsWith("http") ? DEFAULT_SHEET_URL : ""
+          sheetUrl: DEFAULT_SHEET_URL
         }),
         countdowns: read("nye27_cd", [
           { id: "c1", title: "Snacks & Mocktails Open", targetTime: "2026-12-31T20:30" },
@@ -454,7 +446,7 @@
 
       function sheetUrl() {
         if (state.settings.sheetUrl && state.settings.sheetUrl.startsWith("http")) return state.settings.sheetUrl;
-        return DEFAULT_SHEET_URL.startsWith("http") ? DEFAULT_SHEET_URL : "";
+        return DEFAULT_SHEET_URL;
       }
 
       function setSync(ok, msg) {
@@ -462,7 +454,6 @@
         $("syncText").textContent = msg;
       }
 
-      // Main Countdown to Jan 1, 2027
       const targetMs = new Date(2027, 0, 1, 0, 0, 0).getTime();
       function tick() {
         const diff = Math.max(0, targetMs - Date.now());
@@ -483,7 +474,7 @@
         if (!state.countdowns.length) { box.innerHTML = `<div class="muted">No custom timers yet.</div>`; return; }
         box.innerHTML = state.countdowns.map((c) => {
           const diff = new Date(c.targetTime).getTime() - Date.now();
-          const txt = isNaN(diff) ? esc(c.targetTime) : diff <= 0 ? "LIVE NOW 🎉" : `${Math.floor(diff / 3600000)}h ${Math.floor((diff % 3600000) / 60000)}m ${Math.floor((diff % 60000) / 1000)}s`;
+          const txt = isNaN(diff) ? esc(c.targetTime) : diff <= 0 ? "LIVE NOW" : `${Math.floor(diff / 3600000)}h ${Math.floor((diff % 3600000) / 60000)}m ${Math.floor((diff % 60000) / 1000)}s`;
           return `<div class="item"><div><strong>${esc(c.title)}</strong><div class="muted">${txt}</div></div><button class="sm danger" data-del-cd="${esc(c.id)}" type="button">×</button></div>`;
         }).join("");
       }
@@ -535,7 +526,6 @@
         renderTasks();
       }
 
-      // Google Sheets Sync
       async function pull() {
         const url = sheetUrl();
         if (!url) return setSync(false, "Local Storage");
@@ -575,7 +565,6 @@
         }
       }
 
-      // Navigation & Modal Events
       $("tabLounge").addEventListener("click", () => {
         $("viewLounge").classList.add("active");
         $("viewChecklist").classList.remove("active");
@@ -625,7 +614,7 @@
         state.settings.partyTitle = $("inTitle").value.trim() || "NYE 2027 // LOUNGE";
         state.settings.host = $("inHost").value.trim() || "Archit";
         state.settings.venue = $("inVenue").value.trim() || "Main Lounge";
-        state.settings.sheetUrl = $("inUrl").value.trim();
+        state.settings.sheetUrl = $("inUrl").value.trim() || DEFAULT_SHEET_URL;
         write("nye27_settings", state.settings);
         renderBranding();
         push("Settings", [
@@ -646,7 +635,6 @@
         a.click();
       });
 
-      // Add Actions
       $("btnAddCd").addEventListener("click", () => {
         const title = $("cdTitle").value.trim();
         const targetTime = $("cdTime").value;
@@ -699,7 +687,6 @@
         push("Checklist", state.tasks);
       });
 
-      // Delegated Clicks for Dynamic Lists
       document.addEventListener("click", (e) => {
         const t = e.target;
         if (t.dataset.delCd) {
@@ -723,7 +710,6 @@
         }
       });
 
-      // Fireworks Canvas
       const canvas = $("fxCanvas");
       const ctx = canvas.getContext("2d");
       let parts = [];
@@ -753,7 +739,6 @@
         requestAnimationFrame(loop);
       })();
 
-      // Start
       renderAll();
       tick();
       setInterval(tick, 1000);
