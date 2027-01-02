@@ -56,6 +56,7 @@ button{border-radius:999px}
 <label class="btn main">Open a photo in AR<input id="img" type="file" accept="image/*"></label>
 <label class="btn">Open a video in VR<input id="vid" type="file" accept="video/*"></label>
 <label class="btn" id="arvLabel">Play a video in AR<input id="arv" type="file" accept="video/*"></label>
+<label class="btn main">Open a photo in VR<input id="vrimg" type="file" accept="image/*"></label>
 <button id="demo">Try the 360° demo</button>
 <button id="mrBtn" class="main">Start mixed reality</button>
 <p>For full 360° all around you, use a video recorded in 360 (equirectangular, 2:1). A normal video plays on a giant curved cinema screen.</p>
@@ -93,7 +94,7 @@ let voice=false;
 function speak(t){if(!voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.speak(u)}
 function say(t){speak(t);const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(timer);timer=setTimeout(()=>m.style.display='none',4500)}
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,3));
 document.body.insertBefore(renderer.domElement,$('home'));
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,1,.1,1000);
 function size(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
@@ -121,18 +122,26 @@ function show(m){
  grid.visible=m!=='vr'&&!camOn;
  yaw=pitch=0;pivot.rotation.set(0,0,0);camera.fov=70;size();
 }
-$('img').onchange=e=>{
+$('img').onchange=$('vrimg').onchange=e=>{
+ const inVR=e.target.id==='vrimg';
  const f=e.target.files[0];e.target.value='';if(!f)return;
  clear();url=URL.createObjectURL(f);
  const im=new Image();
  im.onload=()=>{
   const a=im.width/im.height,w=a>1?2:2*a,h=a>1?2/a:2;
   // scale very large photos down so phones can texture them
-  const k=Math.min(1,2048/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  const k=Math.min(1,Math.min(4096,renderer.capabilities.maxTextureSize)/Math.max(im.width,im.height)),c=document.createElement('canvas');
   c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  show('ar');add(new THREE.PlaneGeometry(w,h),new THREE.CanvasTexture(c));
-  mesh.position.z=-3;recenter();
-  say('Drag to move, pinch to resize, twist to rotate');
+  const tex=new THREE.CanvasTexture(c);tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  if(inVR){
+   show('vr');for(const id of ['seek','play','mute','shape'])$(id).hidden=true;
+   const round=Math.abs(a-2)<.05,arc=Math.min(1.4,.95*a);
+   const geo=round?new THREE.SphereGeometry(50,96,64):new THREE.CylinderGeometry(5,5,5*arc/a,64,1,true,Math.PI-arc/2,arc);
+   geo.scale(-1,1,1);add(geo,tex);if(round)mesh.rotation.y=-Math.PI/2;
+  }else{show('ar');add(new THREE.PlaneGeometry(w,h),tex);mesh.position.z=-3}
+  if(renderer.capabilities.isWebGL2){tex.minFilter=THREE.LinearMipmapLinearFilter;tex.needsUpdate=true}
+  recenter();
+  say(inVR?'Tap Headset mode and turn the phone sideways':'Drag to move, pinch to resize, twist to rotate');
  };
  im.onerror=()=>say('This photo could not be opened. Try a JPG or PNG.');
  im.src=url;
@@ -215,7 +224,7 @@ $('gyroBtn').onclick=$('gyro2').onclick=()=>gyro?stopGyro():startGyro();
 function recenter(){
  aim();
  eu.setFromQuaternion(camera.quaternion,'YXZ');
- if(mode!=='ar'){if(gyro&&orient)yawFix-=eu.y-yaw;yaw=pitch=0;pivot.rotation.set(gyro&&orient&&video&&!sphere?eu.x:0,0,0)}
+ if(mode!=='ar'){if(gyro&&orient)yawFix-=eu.y-yaw;yaw=pitch=0;pivot.rotation.set(gyro&&orient&&mesh&&mesh.geometry.type==='CylinderGeometry'?eu.x:0,0,0)}
  else pivot.rotation.set(eu.x,eu.y,0,'YXZ');
 }
 $('center').onclick=recenter;
@@ -288,8 +297,10 @@ function tick(dt){
  follow();
  document.querySelectorAll('.ring').forEach((r,i)=>{r.hidden=!stereo;r.style.left=(25+i*50)+'%';r.style.setProperty('--p',o||held?100:0)});
 }
+const dark=new THREE.Color(0x07060f);
 function mirror(){
- const v=$('cam');scene.background=null;
+ const v=$('cam');scene.background=mode==='vr'?dark:null;
+ if(mode==='vr')return;
  if(!(stereo&&camOn&&v.videoWidth))return;
  if(!mirror.t||mirror.src!==v.srcObject){mirror.t=new THREE.VideoTexture(v);mirror.t.minFilter=THREE.LinearFilter;mirror.src=v.srcObject}
  const k=(innerWidth/2/innerHeight)/(v.videoWidth/v.videoHeight),t=mirror.t;
