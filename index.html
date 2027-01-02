@@ -19,6 +19,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #home>div{max-width:460px;margin:auto;display:grid;gap:14px}
 h1{font-size:2.4rem;line-height:1.1}
 p{color:var(--mute)}
+#tools label.btn{display:inline-block;padding:9px 13px;font-size:15px;border-radius:999px}
 label.btn{display:block;padding:20px;text-align:center;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));display:none}
@@ -62,6 +63,7 @@ button{border-radius:999px}
 <div id="bar">
 <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Video position">
 <div class="row" id="tools">
+<label class="btn" id="mrPhoto">Add photo<input id="mrimg" type="file" accept="image/*"></label>
 <button id="add">Add object</button>
 <button id="rain">Star shower</button>
 <button id="wipe">Clear objects</button>
@@ -115,7 +117,7 @@ function add(geo,tex){
 function show(m){
  mode=m;$('home').hidden=true;$('bar').style.display='block';
  for(const id of ['seek','play','mute','shape'])$(id).hidden=m!=='vr';
- $('cam2').hidden=m==='vr';$('score').hidden=false;tally();wipe();
+ $('cam2').hidden=m==='vr';$('score').hidden=false;$('mrPhoto').hidden=m!=='mr';tally();wipe();
  grid.visible=m!=='vr'&&!camOn;
  yaw=pitch=0;pivot.rotation.set(0,0,0);camera.fov=70;size();
 }
@@ -162,8 +164,8 @@ $('vid').onchange=$('arv').onchange=e=>{
   }else{show("vr");screen();recenter();}
   video.play().catch(()=>say('Tap Play to start the video'));
  };
- video.onplay=()=>$('play').textContent='Pause';
- video.onpause=()=>$('play').textContent='Play';
+ video.onplay=()=>{$('play').textContent='Pause';showBar(true)};
+ video.onpause=()=>{$('play').textContent='Play';showBar(true)};
  video.onerror=()=>say('This video format is not supported here. Try an MP4 (H.264).');
  video.ontimeupdate=()=>$('seek').value=video.currentTime/video.duration*1000||0;
 };
@@ -172,7 +174,7 @@ $('mute').onclick=()=>{video.muted=!video.muted;$('mute').textContent=video.mute
 $('seek').oninput=e=>{if(video.duration)video.currentTime=e.target.value/1000*video.duration};
 $('shape').onclick=()=>{sphere=!sphere;screen()};
 $('back').onclick=()=>{exitVR();clear();wipe();$('score').hidden=true;mode=null;stereo=false;$('vr').classList.remove('on');$('home').hidden=false;$('bar').style.display='none'};
-$('vr').onclick=()=>{stereo=!stereo;$('vr').classList.toggle('on',stereo);if(stereo){buildHud();placeHud();hud.visible=true;say('Move your head to aim. Hold on a button to select it. Look down for the menu.');$('bar').style.display='none';if(!gyro)startGyro()}};
+$('vr').onclick=()=>{stereo=!stereo;$('vr').classList.toggle('on',stereo);if(stereo){buildHud();hud.visible=false;held=null;setTimeout(()=>{if(stereo)recenter()},3000);say('Look straight ahead. Tap the screen to show the controls.');$('bar').style.display='none';if(!gyro)startGyro()}};
 $('full').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch(()=>say('Full screen is not available here'))};
 
 async function permit(name){
@@ -196,7 +198,7 @@ async function toggleCam(){
 $('camBtn').onclick=$('cam2').onclick=toggleCam;
 
 const q0=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),z=new THREE.Vector3(0,0,1),eu=new THREE.Euler();
-function onOrient(e){if(e.alpha!=null)orient=e}
+function onOrient(e){if(e.alpha==null)return;const first=!orient;orient=e;if(first&&mode)recenter()}
 async function startGyro(){
  try{
   // ask iOS first, while the tap still counts
@@ -213,7 +215,7 @@ $('gyroBtn').onclick=$('gyro2').onclick=()=>gyro?stopGyro():startGyro();
 function recenter(){
  aim();
  eu.setFromQuaternion(camera.quaternion,'YXZ');
- if(mode!=='ar'){if(gyro&&orient)yawFix-=eu.y-yaw;yaw=pitch=0;pivot.rotation.set(0,0,0)}
+ if(mode!=='ar'){if(gyro&&orient)yawFix-=eu.y-yaw;yaw=pitch=0;pivot.rotation.set(gyro&&orient&&video&&!sphere?eu.x:0,0,0)}
  else pivot.rotation.set(eu.x,eu.y,0,'YXZ');
 }
 $('center').onclick=recenter;
@@ -230,7 +232,7 @@ const pts=new Map(),el=renderer.domElement;let last=null;
 let start=null;
 el.onpointerdown=e=>{start=pts.size?null:{x:e.clientX,y:e.clientY};pts.set(e.pointerId,e);el.setPointerCapture(e.pointerId);};
 el.onpointercancel=e=>{pts.delete(e.pointerId);last=null};
-el.onpointerup=e=>{el.onpointercancel(e);if(start&&mode&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<8)stereo?select(target()):tap(e);start=null};
+el.onpointerup=e=>{el.onpointercancel(e);if(start&&mode&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<8)stereo?select(target()):video?showBar($('bar').style.display==='none'):tap(e);start=null};
 el.onpointermove=e=>{
  const p=pts.get(e.pointerId);if(!p)return;
  const dx=e.clientX-p.clientX,dy=e.clientY-p.clientY;pts.set(e.pointerId,e);
@@ -260,6 +262,7 @@ function ahead(spread){return new THREE.Vector3((Math.random()-.5)*spread,(Math.
 function beep(f){try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.2);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.2)}catch(e){}}
 function drop(o,list){list.remove(o);o.material.dispose()}
 function pop(o){
+ if(o.userData.photo)return;
  for(let i=0;i<14;i++){const b=new THREE.Mesh(shapes[3],new THREE.MeshBasicMaterial({color:o.material.color}));b.scale.setScalar(.12);b.position.copy(o.position);b.userData={v:new THREE.Vector3().randomDirection().multiplyScalar(2.5),life:.7};scene.add(b);bits.push(b)}
  drop(o,world);score++;beep(400+score%8*80);navigator.vibrate&&navigator.vibrate(30);tally();
 }
@@ -272,7 +275,7 @@ function tap(e){
  if(mode==='mr'){ray.setFromCamera({x,y},camera);spawn(ray.ray.direction.clone(),3);beep(220)}
 }
 function tick(dt){
- for(const o of [...world.children]){const u=o.userData;u.t+=dt;o.rotation.x+=dt*.6;o.rotation.y+=dt;
+ for(const o of [...world.children]){const u=o.userData;if(u.photo||o===held)continue;u.t+=dt;o.rotation.x+=dt*.6;o.rotation.y+=dt;
   if(u.fall){o.position.y-=u.fall*dt;if(o.position.y<-4)drop(o,world)}else o.position.y=u.y+Math.sin(u.t*2)*.12}
  for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.position.addScaledVector(b.userData.v,dt);if((b.userData.life-=dt)<0){drop(b,scene);bits.splice(i,1)}}
  if(stereo){
@@ -281,8 +284,9 @@ function tick(dt){
  }
  const o=stereo?target():null;
  if(o!==gazed){if(gazed?.userData.act)gazed.scale.setScalar(1);gazed=o;gazeT=0;if(o?.userData.act)o.scale.setScalar(1.15)}
- else if(o){gazeT+=dt;if(gazeT>=1.2){gazeT=-1;select(o)}}
- document.querySelectorAll('.ring').forEach((r,i)=>{r.hidden=!stereo;r.style.left=(25+i*50)+'%';r.style.setProperty('--p',o?Math.max(0,gazeT/1.2*100):0)});
+ 
+ follow();
+ document.querySelectorAll('.ring').forEach((r,i)=>{r.hidden=!stereo;r.style.left=(25+i*50)+'%';r.style.setProperty('--p',o||held?100:0)});
 }
 function mirror(){
  const v=$('cam');scene.background=null;
@@ -338,7 +342,7 @@ function buildHud(){
  for(const m of [...hud.children]){hud.remove(m);m.geometry.dispose();m.material.map.dispose();m.material.dispose()}
  const rows=[];
  if(video)rows.push([['-10 s',skip(-10)],['Play/Pause',click('play')],['+10 s',skip(10)],['Mute',click('mute')]]);
- if(mode==='mr')rows.push([['Add',click('add')],['Stars',click('rain')],['Clear',click('wipe')]]);
+ if(mode==='mr')rows.push([['Pop/Move',()=>{moveShapes=!moveShapes;beep(moveShapes?880:440)}],['Add',click('add')],['Stars',click('rain')],['Clear',click('wipe')]]);
  const last=[['Recenter',()=>{recenter();placeHud()}],['Effect',click('fx')],['Exit',exitVR]];
  if(mode!=='mr')last.splice(2,0,['Zoom',()=>zoom(camera.fov<=40?70:camera.fov-15)]);
  rows.push(last);
@@ -347,9 +351,38 @@ function buildHud(){
 function placeHud(){aim();eu.setFromQuaternion(camera.quaternion,'YXZ');hud.rotation.set(-.42,eu.y,0)}
 function target(){
  ray.setFromCamera({x:0,y:0},camera);
- return ray.intersectObjects(hud.children)[0]?.object||hit(0,0)||null;
+ const media=mesh&&mesh.geometry.type!=='SphereGeometry'?mesh:null;
+ return (hud.visible&&ray.intersectObjects(hud.children)[0]?.object)||hit(0,0)||(media&&ray.intersectObject(media)[0]?.object)||null;
 }
-function select(o){if(!o)return;beep(660);o.userData.act?o.userData.act():pop(o)}
+let held=null,moveShapes=false,off=new THREE.Vector3(),dx=0,dy=0;
+const angles=()=>{aim();return new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ')};
+let hudTimer,barTimer;
+function showHud(){placeHud();hud.visible=true;hideHudSoon()}
+function hideHudSoon(){clearTimeout(hudTimer);hudTimer=setTimeout(()=>hud.visible=false,8000)}
+function showBar(on){
+ clearTimeout(barTimer);if(!mode||stereo)return;
+ $('bar').style.display=on?'block':'none';
+ if(on&&video)barTimer=setTimeout(()=>{if(video&&!video.paused&&!stereo)$('bar').style.display='none'},4000);
+}
+for(const ev of ['pointerdown','input'])$('bar').addEventListener(ev,()=>showBar(true));
+function select(o){
+ if(held){held=null;beep(330);return}
+ if(!hud.visible){if(o&&o.parent===world){beep(660);o.userData.photo||moveShapes?grab(o):pop(o)}else showHud();return}
+ hideHudSoon();if(!o){hud.visible=false;return}
+ if(!o)return;beep(660);
+ if(o.userData.act)return o.userData.act();
+ if(o===mesh){const c=angles(),m=new THREE.Euler().setFromQuaternion(pivot.quaternion,'YXZ');dx=m.x-c.x;dy=m.y-c.y;held=o}
+ else if(o.userData.photo||moveShapes)grab(o);
+ else pop(o);
+}
+function grab(o){aim();off.copy(o.position).applyQuaternion(camera.quaternion.clone().invert());held=o}
+function follow(){
+ if(!held)return;
+ if(!stereo||(held!==mesh&&held.parent!==world)){held=null;return}
+ const c=angles();
+ if(held===mesh)pivot.rotation.set(c.x+dx,c.y+dy,0,'YXZ');
+ else{held.position.copy(off).applyQuaternion(camera.quaternion);held.userData.y=held.position.y;if(held.userData.photo)held.lookAt(0,0,0)}
+}
 addEventListener('keydown',e=>{if(e.key==='Escape')exitVR()});
 $('demo').onclick=()=>{
  clear();show('vr');for(const id of ['seek','play','mute','shape'])$(id).hidden=true;
@@ -361,6 +394,20 @@ $('demo').onclick=()=>{
  const geo=new THREE.SphereGeometry(50,48,32);geo.scale(-1,1,1);add(geo,new THREE.CanvasTexture(c));mesh.rotation.y=-Math.PI/2;recenter();
  for(let i=0;i<10;i++)spawn(new THREE.Vector3().randomDirection().setY(Math.random()*.5).normalize(),3);
  say('Look around, then try Headset mode.');
+};
+$('mrimg').onchange=e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{
+  const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  const a=c.width/c.height,t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(a>1?1.4:1.4*a,a>1?1.4/a:1.4),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));
+  aim();o.position.set(0,0,-2.5).applyQuaternion(camera.quaternion);o.lookAt(0,0,0);o.userData={photo:true,y:o.position.y,t:0,fall:0};world.add(o);
+  say('Photo added. In headset mode, tap it to move it with your head.');
+ };
+ im.onerror=()=>say('This photo could not be opened. Try a JPG or PNG.');
+ im.src=u;
 };
 let prev=0;
 renderer.setAnimationLoop(now=>{
